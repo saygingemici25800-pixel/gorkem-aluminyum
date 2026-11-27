@@ -373,6 +373,7 @@
     if (menuAcik) return;
     menuAcik = true;
     menuBtn.setAttribute('aria-expanded', 'true');
+    menuBtn.setAttribute('aria-label', 'Menüyü kapat');
     menuPerde.hidden = false; menuNav.inert = false; acilir.classList.add('acik');
     const olcu = menuOlcu();
     if (!G || azHareket) {
@@ -395,6 +396,7 @@
     if (!menuAcik) return;
     menuAcik = false;
     menuBtn.setAttribute('aria-expanded', 'false');
+    menuBtn.setAttribute('aria-label', 'Menüyü aç');
     if (!G || azHareket || !menuTl) { menuKaydir.style.top = ''; menuPanel.removeAttribute('style'); menuKapandi(); return; }
     menuTl.timeScale(1.35).reverse();
   }
