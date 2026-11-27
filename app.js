@@ -235,10 +235,9 @@
     siparisLink();
   }
 
-  const sepetDlg = $('#sepet'), detayDlg = $('#detay'), menuDlg = $('#menu');
-  const dlgler = [sepetDlg, detayDlg, menuDlg];
+  const sepetDlg = $('#sepet'), detayDlg = $('#detay');
+  const dlgler = [sepetDlg, detayDlg];
   $('#sepetAc').addEventListener('click', () => sepetDlg.showModal());
-  $('#menuAc').addEventListener('click', () => menuDlg.showModal());
   dlgler.forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-kapat]')) d.close(); }));
 
   $('#sepetListe').addEventListener('click', e => {
@@ -349,12 +348,67 @@
   }
   const kaydirmaTemizle = c => (c._st || []).forEach(t => t.kill());
 
+  /* ---------- Açılır menü ----------
+     Düğme köşeden büyüyerek panele dönüşür; etiket Menü'den Kapat'a kayar,
+     bağlantılar alttan dönerek sırayla yerine oturur. Kapatınca aynı zaman çizelgesi geri oynar. */
+  const menuBtn = $('#menuAc'), menuPanel = $('#menuPanel'), menuNav = $('#menuNav'), menuKaydir = $('#menuKaydir'), menuPerde = $('#menuPerde'), acilir = $('#acilir');
+  let menuAcik = false, menuTl = null;
+  $$('[data-wa]', acilir).forEach(a => a.href = waLink(a.dataset.wa));
+
+  function menuOlcu() {
+    const r = menuBtn.getBoundingClientRect(), bosluk = 8;
+    return {
+      width: Math.min(480, window.innerWidth - bosluk * 2),
+      height: Math.min(650, window.innerHeight - bosluk * 2),
+      top: -(r.top - bosluk),
+      right: -(window.innerWidth - r.right - bosluk),
+    };
+  }
+  function menuKapandi() {
+    menuNav.classList.remove('acik'); menuNav.inert = true; menuPerde.hidden = true;
+    G && G.set(menuPanel, { clearProps: 'width,height,top,right' });
+    acilir.classList.remove('acik');
+  }
+  function menuAc() {
+    if (menuAcik) return;
+    menuAcik = true;
+    menuBtn.setAttribute('aria-expanded', 'true');
+    menuPerde.hidden = false; menuNav.inert = false; acilir.classList.add('acik');
+    const olcu = menuOlcu();
+    if (!G || azHareket) {
+      Object.assign(menuPanel.style, { width: olcu.width + 'px', height: olcu.height + 'px', top: olcu.top + 'px', right: olcu.right + 'px' });
+      menuKaydir.style.top = '-100%'; menuNav.classList.add('acik');
+      return;
+    }
+    const linkler = $$('.acilir-link', menuNav), altlar = $$('.acilir-alt-link', menuNav);
+    if (menuTl) menuTl.kill();
+    menuTl = G.timeline({ defaults: { ease: 'power3.inOut' }, onReverseComplete: menuKapandi });
+    menuTl.to(menuPanel, { ...olcu, duration: 0.75 })
+      .to(menuKaydir, { top: '-100%', duration: 0.5 }, 0)
+      .add(() => menuNav.classList.add('acik'), 0.2)
+      .set(linkler, { opacity: 0, rotateX: 90, y: 80, x: -20, transformPerspective: 300, transformOrigin: 'bottom' }, 0)
+      .to(linkler, { opacity: 1, rotateX: 0, y: 0, x: 0, duration: 0.65, ease: 'back.out(1.2)', stagger: 0.1 }, 0.5)
+      .set(altlar, { opacity: 0, y: 20 }, 0)
+      .to(altlar, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out', stagger: 0.1 }, 0.75);
+  }
+  function menuKapat() {
+    if (!menuAcik) return;
+    menuAcik = false;
+    menuBtn.setAttribute('aria-expanded', 'false');
+    if (!G || azHareket || !menuTl) { menuKaydir.style.top = ''; menuPanel.removeAttribute('style'); menuKapandi(); return; }
+    menuTl.timeScale(1.35).reverse();
+  }
+  menuBtn.addEventListener('click', () => (menuAcik ? menuKapat() : menuAc()));
+  menuPerde.addEventListener('click', menuKapat);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && menuAcik) { menuKapat(); menuBtn.focus(); } });
+  window.addEventListener('resize', () => { if (menuAcik && window.innerWidth > 1100) menuKapat(); });
+
   const sahne = $('[data-transition="wrapper"]');
   const dosya = u => { const p = new URL(u, location.href).pathname.split('/').pop(); return p || 'index.html'; };
   let suAnki = dosya(location.href), mesgul = false;
 
   function navGuncelle() {
-    $$('.nav a, .menu nav a').forEach(a => { if (dosya(a.href) === suAnki) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    $$('.nav a, .acilir-link').forEach(a => { if (dosya(a.href) === suAnki) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   }
 
   async function git(url, gecmiseYaz) {
@@ -408,6 +462,7 @@
     const yol = a.pathname.split('/').pop();
     if (yol && !yol.endsWith('.html')) return;
     dlgler.forEach(d => d.open && d.close());
+    menuKapat();
     if (dosya(a.href) === suAnki) {
       if (a.hash) return; // aynı sayfada çapa: tarayıcıya bırak
       e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); return;

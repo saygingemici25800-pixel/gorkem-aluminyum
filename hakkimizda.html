@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%232B3237'/%3E%3Cpath fill='%23E9ECEE' fill-rule='evenodd' d='M6 6h20v20H6zM10 10v12h12V10z'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -28,10 +28,34 @@
       <a href="iletisim.html">İletişim</a>
     </nav>
     <a class="header-tel" href="tel:+902526464647">0252 646 46 47</a>
-    <button class="menu-btn" id="menuAc" type="button" aria-haspopup="dialog">Menü</button>
     <button class="cart-btn" id="sepetAc" type="button" aria-haspopup="dialog">
       Sepet <span class="cart-count" id="sepetAdet">0</span>
     </button>
+    <div class="acilir" id="acilir">
+      <div class="acilir-panel" id="menuPanel">
+        <nav class="acilir-nav" id="menuNav" aria-label="Mobil menü" inert>
+          <div class="acilir-govde">
+            <div class="acilir-sar"><a class="acilir-link" href="index.html">Ana sayfa</a></div>
+            <div class="acilir-sar"><a class="acilir-link" href="katalog.html">Katalog</a></div>
+            <div class="acilir-sar"><a class="acilir-link" href="toptan.html">Toptan satış</a></div>
+            <div class="acilir-sar"><a class="acilir-link" href="hakkimizda.html">Hakkımızda</a></div>
+            <div class="acilir-sar"><a class="acilir-link" href="iletisim.html">İletişim</a></div>
+          </div>
+          <div class="acilir-alt">
+            <a class="acilir-alt-link" href="tel:+902526464647">0252 646 46 47</a>
+            <a class="acilir-alt-link" data-wa="Merhaba, web sitenizden yazıyorum." href="#" target="_blank" rel="noopener">WhatsApp</a>
+            <a class="acilir-alt-link" href="https://www.instagram.com/gorkemaluminyumfethiye/" target="_blank" rel="noopener">Instagram</a>
+            <a class="acilir-alt-link" href="https://www.google.com/maps/search/?api=1&query=G%C3%B6rkem+Al%C3%BCminyum+Kara%C3%A7ulha+Fethiye" target="_blank" rel="noopener">Yol tarifi</a>
+          </div>
+        </nav>
+      </div>
+      <button class="menu-btn" id="menuAc" type="button" aria-expanded="false" aria-controls="menuPanel">
+        <span class="menu-btn-kaydir" id="menuKaydir">
+          <span class="menu-btn-yuz">Menü</span>
+          <span class="menu-btn-yuz menu-btn-kapat">Kapat</span>
+        </span>
+      </button>
+    </div>
   </div>
 </header>
 
@@ -106,20 +130,7 @@
   </div>
 </div>
 
-<dialog class="menu" id="menu" aria-label="Menü">
-  <div class="menu-ust">
-    <span class="brand-name">Görkem<br>Alüminyum</span>
-    <button class="kapat" type="button" data-kapat aria-label="Menüyü kapat">×</button>
-  </div>
-  <nav aria-label="Mobil menü">
-    <a href="index.html">Ana sayfa</a>
-    <a href="katalog.html">Katalog</a>
-    <a href="toptan.html">Toptan satış</a>
-    <a href="hakkimizda.html">Hakkımızda</a>
-    <a href="iletisim.html">İletişim</a>
-  </nav>
-  <a class="menu-tel" href="tel:+902526464647">0252 646 46 47</a>
-</dialog>
+<div class="acilir-perde" id="menuPerde" hidden></div>
 
 <dialog class="detay" id="detay" aria-labelledby="detayAd">
   <button class="kapat" type="button" data-kapat aria-label="Kapat">×</button>
@@ -156,7 +167,7 @@
 <script src="vendor/CustomEase.min.js"></script>
 <script src="vendor/SplitText.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
-<script src="products.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="products.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
