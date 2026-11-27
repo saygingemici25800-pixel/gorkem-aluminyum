@@ -57,6 +57,7 @@ h2 { font-size: clamp(28px, 3.2vw, 42px); }
 .btn-block { width: 100%; }
 
 /* Üst şerit + başlık */
+.demo-serit { background: var(--bronz); color: #fff; text-align: center; font-size: 13px; font-weight: 500; padding: 6px 16px; }
 .topbar { background: var(--murekkep); color: #D5DADE; font-size: 13px; }
 .topbar-in { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; }
 .topbar-right { display: flex; gap: 24px; }

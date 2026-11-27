@@ -188,6 +188,7 @@
       </div>`;
     }).join('');
     $('#sepetToplam').textContent = tl(sepet.reduce((a, s) => a + urun(s.id).fiyat * s.adet, 0));
+    siparisLink();
   }
 
   const sepetDlg = $('#sepet'), detayDlg = $('#detay');
@@ -208,14 +209,19 @@
   const waLink = m => `https://wa.me/${MAGAZA.whatsapp}?text=${encodeURIComponent(m)}`;
   $('#toptanWa').href = waLink('Merhaba, toptan fiyat almak istiyorum. Metraj listem:');
 
-  $('#siparisForm').addEventListener('submit', e => {
-    e.preventDefault();
-    const f = new FormData(e.target);
+  const form = $('#siparisForm'), gonder = $('#siparisGonder');
+  function siparisLink() {
+    const f = new FormData(form);
     const satirlar = sepet.map(s => { const u = urun(s.id); return `• ${s.adet} × ${u.ad} (${RENKLER[s.renk].ad}, ${u.birim}): ${tl(u.fiyat * s.adet)}`; });
     const toplam = tl(sepet.reduce((a, s) => a + urun(s.id).fiyat * s.adet, 0));
-    const m = [`Merhaba, web sitesinden sipariş vermek istiyorum.`, '', ...satirlar, '', `Ara toplam: ${toplam}`, `Ad: ${f.get('ad')}`, `Teslimat: ${f.get('teslim')}`, ...(f.get('not') ? [`Not: ${f.get('not')}`] : [])].join('\n');
-    window.open(waLink(m), '_blank', 'noopener');
-    toast('Sipariş mesajı WhatsApp\'ta açıldı');
+    const m = ['Merhaba, web sitesinden sipariş vermek istiyorum.', '', ...satirlar, '', `Ara toplam: ${toplam}`, `Ad: ${f.get('ad') || ''}`, `Teslimat: ${f.get('teslim')}`, ...(f.get('not') ? [`Not: ${f.get('not')}`] : [])].join('\n');
+    gonder.href = waLink(m);
+  }
+  form.addEventListener('input', siparisLink);
+  form.addEventListener('submit', e => e.preventDefault());
+  gonder.addEventListener('click', e => {
+    if (!form.elements.ad.value.trim()) { e.preventDefault(); form.elements.ad.focus(); toast('Sipariş için ad soyad ya da firma yazın'); return; }
+    siparisLink();
   });
 
   /* ---------- Ürün detayı ---------- */
