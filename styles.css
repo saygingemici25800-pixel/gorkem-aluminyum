@@ -164,6 +164,8 @@ h1 { font-size: clamp(40px, 5.6vw, 84px); font-stretch: 122%; font-weight: 800; 
 .sayfa > main:focus { outline: 0; }
 h1 { perspective: 1000px; }
 h1 .kelime { display: inline-block; overflow: hidden; vertical-align: top; padding: .16em .03em .14em; margin: -.16em -.03em -.14em; }
+h2 .kelime2 { display: inline-block; white-space: nowrap; }
+h2 .kelime2 > div { backface-visibility: hidden; }
 h1 .kelime > div { backface-visibility: hidden; transform-origin: 50% 100%; }
 
 /* Bölümler */

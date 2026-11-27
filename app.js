@@ -295,6 +295,7 @@
   let gecisEase = 'power3.inOut';
   if (animVar) {
     G.registerPlugin(CustomEase, SplitText);
+    if (window.ScrollTrigger) G.registerPlugin(ScrollTrigger);
     gecisEase = CustomEase.create('sayfaGecis', 'M0,0 C0.38,0.05 0.48,0.58 0.65,0.82 0.82,1 1,1 1,1');
   }
 
@@ -321,6 +322,33 @@
     }
   }
 
+  // Bölüm başlıkları kaydırdıkça harf harf kurulur.
+  // Açık zeminde harfler öne doğru dönerek gelir, koyu bantlarda uzayıp oturarak yükselir.
+  function kaydirmaYazi(c) {
+    if (!animVar || !window.ScrollTrigger) return;
+    c._st = [];
+    $$('h2', c).forEach(h => {
+      if (h.closest('.mesaj-form')) return;
+      const s = new SplitText(h, { type: 'words,chars', wordsClass: 'kelime2' });
+      const koyu = !!h.closest('.bolum-koyu, .toptan');
+      let t;
+      if (koyu) {
+        t = G.fromTo(s.chars,
+          { willChange: 'opacity, transform', opacity: 0, yPercent: 120, scaleY: 2.3, scaleX: 0.7, transformOrigin: '50% 0%' },
+          { ease: 'back.inOut(2)', opacity: 1, yPercent: 0, scaleY: 1, scaleX: 1, stagger: 0.03,
+            scrollTrigger: { trigger: h, start: 'top bottom', end: 'clamp(top 58%)', scrub: true } });
+      } else {
+        G.set(s.words, { perspective: 2000 });
+        t = G.fromTo(s.chars,
+          { willChange: 'opacity, transform', opacity: 0, rotationX: -90, yPercent: 50 },
+          { ease: 'power1.inOut', opacity: 1, rotationX: 0, yPercent: 0, stagger: { each: 0.03, from: 0 },
+            scrollTrigger: { trigger: h, start: 'top bottom', end: 'clamp(top 62%)', scrub: 0.9 } });
+      }
+      c._st.push(t.scrollTrigger);
+    });
+  }
+  const kaydirmaTemizle = c => (c._st || []).forEach(t => t.kill());
+
   const sahne = $('[data-transition="wrapper"]');
   const dosya = u => { const p = new URL(u, location.href).pathname.split('/').pop(); return p || 'index.html'; };
   let suAnki = dosya(location.href), mesgul = false;
@@ -345,8 +373,10 @@
       sahne.appendChild(yeni);
       document.title = belge.title;
       sayfaKur(yeni);
+      kaydirmaYazi(yeni);
       navGuncelle();
 
+      kaydirmaTemizle(eski);
       if (!animVar) {
         eski.remove(); window.scrollTo({ top: 0, behavior: 'instant' });
       } else {
@@ -361,6 +391,7 @@
         eski.remove();
         window.scrollTo({ top: 0, behavior: 'instant' });
         G.set(yeni, { clearProps: 'clipPath,position,top,left,width,height,overflow,zIndex,transform' });
+        if (window.ScrollTrigger) ScrollTrigger.refresh();
       }
       $('#icerik', yeni).setAttribute('tabindex', '-1');
     } catch (e) {
@@ -389,5 +420,6 @@
 
   /* ---------- Başlat ---------- */
   const ilk = $('[data-transition="container"]', sahne);
-  sayfaKur(ilk); sepetCiz(); navGuncelle(); giris(ilk, 0.1);
+  sayfaKur(ilk); sepetCiz(); navGuncelle(); giris(ilk, 0.1); kaydirmaYazi(ilk);
+  if (animVar && window.ScrollTrigger && document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());
 })();
