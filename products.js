@@ -16,13 +16,13 @@ const RENKLER = {
 };
 
 const KATEGORILER = [
-  { id: 'profil',   ad: 'Alüminyum profil' },
-  { id: 'dograma',  ad: 'Doğrama serileri' },
-  { id: 'kupeste',  ad: 'Küpeşte ve korkuluk' },
-  { id: 'sineklik', ad: 'Sineklik' },
-  { id: 'panjur',   ad: 'Panjur ve kepenk' },
-  { id: 'lambri',   ad: 'PVC lambri' },
-  { id: 'aksesuar', ad: 'Aksesuar' },
+  { id: 'profil',   ad: 'Alüminyum profil',    ornek: 'Kutu, köşebent, U, T, lama, boru' },
+  { id: 'dograma',  ad: 'Doğrama serileri',    ornek: 'C 60 kasa, kanat, orta kayıt' },
+  { id: 'kupeste',  ad: 'Küpeşte ve korkuluk', ornek: 'El bandı, cam U profili, dirsek, flanş' },
+  { id: 'sineklik', ad: 'Sineklik',            ornek: 'Kasa profili, plise takım, tül' },
+  { id: 'panjur',   ad: 'Panjur ve kepenk',    ornek: 'Lamel, yan ray' },
+  { id: 'lambri',   ad: 'PVC lambri',          ornek: 'Tavan, duvar, köşe çıtası' },
+  { id: 'aksesuar', ad: 'Aksesuar',            ornek: 'İspanyolet, kol, menteşe, fitil' },
 ];
 
 const STD = ['eloksal', 'beyaz', 'antrasit', 'bronz'];

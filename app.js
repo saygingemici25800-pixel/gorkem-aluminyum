@@ -92,16 +92,11 @@
       ${olcu}</svg>`;
   }
 
-  /* ---------- Katalog ---------- */
+  /* ---------- Ortak durum ---------- */
   const durum = { kat: 'hepsi', q: '', secim: {} };
-  const grid = $('#grid'), filtre = $('#filtre');
   const norm = s => s.toLocaleLowerCase('tr-TR').replace(/×/g, 'x').replace(/\s+/g, ' ').trim();
-
-  function filtreCiz() {
-    const say = id => URUNLER.filter(u => id === 'hepsi' || u.kat === id).length;
-    filtre.innerHTML = [{ id: 'hepsi', ad: 'Tüm ürünler' }, ...KATEGORILER].map(k =>
-      `<button type="button" class="cip" data-kat="${k.id}" aria-pressed="${durum.kat === k.id}">${k.ad}<span>${say(k.id)}</span></button>`).join('');
-  }
+  const katAd = id => KATEGORILER.find(k => k.id === id).ad;
+  const waLink = m => `https://wa.me/${MAGAZA.whatsapp}?text=${encodeURIComponent(m)}`;
 
   const swatchlar = (u, secili, grup) => u.renk.length < 2 ? '' :
     `<div class="renkler" role="group" aria-label="Renk">${u.renk.map(r =>
@@ -126,22 +121,57 @@
     </article>`;
   }
 
-  function katalogCiz() {
-    const q = norm(durum.q);
-    const liste = URUNLER.filter(u => (durum.kat === 'hepsi' || u.kat === durum.kat) &&
-      (!q || norm(`${u.ad} ${u.olcu} ${KATEGORILER.find(k => k.id === u.kat).ad} ${u.acik}`).includes(q)));
-    grid.innerHTML = liste.map(kartCiz).join('');
-    $('#bos').hidden = liste.length > 0;
-    $('#sonucBilgi').textContent = liste.length ? `${liste.length} ürün` : '';
-    $$('.cip', filtre).forEach(c => c.setAttribute('aria-pressed', c.dataset.kat === durum.kat));
+  /* ---------- Sayfa kurulumları ---------- */
+  function kategoriSatirlari(c) {
+    $$('[data-kategoriler]', c).forEach(ul => {
+      ul.innerHTML = KATEGORILER.map(k => {
+        const n = URUNLER.filter(u => u.kat === k.id).length;
+        return `<li><a class="satir-ic" href="katalog.html#${k.id}"><span class="ad">${k.ad}</span><span class="ornek">${k.ornek}</span><span class="say">${n} ürün</span></a><i class="cizgi" data-anim="cizgi"></i></li>`;
+      }).join('');
+    });
   }
 
-  filtre.addEventListener('click', e => {
-    const c = e.target.closest('.cip'); if (!c) return;
-    durum.kat = c.dataset.kat; katalogCiz();
-  });
-  $('#ara').addEventListener('input', e => { durum.q = e.target.value; if (durum.q) durum.kat = 'hepsi'; katalogCiz(); });
-  $('#aramaTemizle').addEventListener('click', () => { $('#ara').value = ''; durum.q = ''; katalogCiz(); $('#ara').focus(); });
+  function katalogKur(c) {
+    const el = { filtre: $('[data-filtre]', c), grid: $('[data-grid]', c), ara: $('[data-ara]', c), bos: $('[data-bos]', c), sonuc: $('[data-sonuc]', c) };
+    const h = location.hash.slice(1);
+    durum.kat = KATEGORILER.some(k => k.id === h) ? h : 'hepsi';
+    durum.q = '';
+    const say = id => URUNLER.filter(u => id === 'hepsi' || u.kat === id).length;
+    el.filtre.innerHTML = [{ id: 'hepsi', ad: 'Tüm ürünler' }, ...KATEGORILER].map(k =>
+      `<button type="button" class="cip" data-kat="${k.id}">${k.ad}<span>${say(k.id)}</span></button>`).join('');
+    const ciz = () => {
+      const q = norm(durum.q);
+      const liste = URUNLER.filter(u => (durum.kat === 'hepsi' || u.kat === durum.kat) &&
+        (!q || norm(`${u.ad} ${u.olcu} ${katAd(u.kat)} ${u.acik}`).includes(q)));
+      el.grid.innerHTML = liste.map(kartCiz).join('');
+      el.bos.hidden = liste.length > 0;
+      el.sonuc.textContent = liste.length ? `${liste.length} ürün` : '';
+      $$('.cip', el.filtre).forEach(b => b.setAttribute('aria-pressed', b.dataset.kat === durum.kat));
+    };
+    el.filtre.addEventListener('click', e => { const b = e.target.closest('.cip'); if (b) { durum.kat = b.dataset.kat; ciz(); } });
+    el.ara.addEventListener('input', e => { durum.q = e.target.value; if (durum.q) durum.kat = 'hepsi'; ciz(); });
+    $('[data-temizle]', c).addEventListener('click', () => { el.ara.value = ''; durum.q = ''; ciz(); el.ara.focus(); });
+    c._hash = () => { const k = location.hash.slice(1); if (KATEGORILER.some(x => x.id === k)) { durum.kat = k; ciz(); } };
+    ciz();
+  }
+
+  function sayfaKur(c) {
+    $$('[data-yil]', c).forEach(e => e.textContent = new Date().getFullYear());
+    $$('[data-wa]', c).forEach(a => a.href = waLink(a.dataset.wa));
+    kategoriSatirlari(c);
+    const one = $('[data-one-cikan]', c);
+    if (one) one.innerHTML = URUNLER.filter(u => u.one).slice(0, 4).map(kartCiz).join('');
+    if (c.dataset.namespace === 'katalog') katalogKur(c);
+    const mf = $('[data-mesaj-form]', c);
+    if (mf) {
+      const a = $('[data-mesaj-gonder]', mf);
+      const guncelle = () => { a.href = waLink(`Merhaba, web sitenizden yazıyorum.\n${mf.elements.ad.value ? 'Ad: ' + mf.elements.ad.value + '\n' : ''}${mf.elements.mesaj.value}`); };
+      mf.addEventListener('input', guncelle);
+      mf.addEventListener('submit', e => e.preventDefault());
+      a.addEventListener('click', e => { if (!mf.elements.mesaj.value.trim()) { e.preventDefault(); mf.elements.mesaj.focus(); toast('Önce mesajınızı yazın'); } else guncelle(); });
+      guncelle();
+    }
+  }
 
   /* ---------- Sepet ---------- */
   const ANAHTAR = 'gorkem-sepet-v1';
@@ -162,13 +192,27 @@
     toast(`Sepete eklendi: ${urun(id).ad}`);
   }
 
+  const form = $('#siparisForm'), gonder = $('#siparisGonder');
+  function siparisLink() {
+    const f = new FormData(form);
+    const satirlar = sepet.map(s => { const u = urun(s.id); return `• ${s.adet} × ${u.ad} (${RENKLER[s.renk].ad}, ${u.birim}): ${tl(u.fiyat * s.adet)}`; });
+    const toplam = tl(sepet.reduce((a, s) => a + urun(s.id).fiyat * s.adet, 0));
+    gonder.href = waLink(['Merhaba, web sitesinden sipariş vermek istiyorum.', '', ...satirlar, '', `Ara toplam: ${toplam}`, `Ad: ${f.get('ad') || ''}`, `Teslimat: ${f.get('teslim')}`, ...(f.get('not') ? [`Not: ${f.get('not')}`] : [])].join('\n'));
+  }
+  form.addEventListener('input', siparisLink);
+  form.addEventListener('submit', e => e.preventDefault());
+  gonder.addEventListener('click', e => {
+    if (!form.elements.ad.value.trim()) { e.preventDefault(); form.elements.ad.focus(); toast('Sipariş için ad soyad ya da firma yazın'); return; }
+    siparisLink();
+  });
+
   function sepetCiz() {
     const adet = sepet.reduce((a, s) => a + s.adet, 0);
     $('#sepetAdet').textContent = adet;
     $('#sepetAc').classList.toggle('dolu', adet > 0);
-    const liste = $('#sepetListe'), form = $('#siparisForm');
+    const liste = $('#sepetListe');
     if (!sepet.length) {
-      liste.innerHTML = `<div class="sepet-bos"><p>Sepetiniz boş.</p><p class="muted">Katalogdan profil ekleyin, listeyi tek mesajla mağazaya gönderin.</p><button type="button" class="btn btn-ghost" data-kapat>Kataloğa dön</button></div>`;
+      liste.innerHTML = `<div class="sepet-bos"><p>Sepetiniz boş.</p><p class="muted">Katalogdan profil ekleyin, listeyi tek mesajla mağazaya gönderin.</p><a class="btn btn-ghost" href="katalog.html">Kataloğa git</a></div>`;
       form.hidden = true; return;
     }
     form.hidden = false;
@@ -191,11 +235,11 @@
     siparisLink();
   }
 
-  const sepetDlg = $('#sepet'), detayDlg = $('#detay');
+  const sepetDlg = $('#sepet'), detayDlg = $('#detay'), menuDlg = $('#menu');
+  const dlgler = [sepetDlg, detayDlg, menuDlg];
   $('#sepetAc').addEventListener('click', () => sepetDlg.showModal());
-  [sepetDlg, detayDlg].forEach(d => d.addEventListener('click', e => {
-    if (e.target === d || e.target.closest('[data-kapat]')) d.close();
-  }));
+  $('#menuAc').addEventListener('click', () => menuDlg.showModal());
+  dlgler.forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-kapat]')) d.close(); }));
 
   $('#sepetListe').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -206,33 +250,14 @@
     kaydet(); sepetCiz();
   });
 
-  const waLink = m => `https://wa.me/${MAGAZA.whatsapp}?text=${encodeURIComponent(m)}`;
-  $('#toptanWa').href = waLink('Merhaba, toptan fiyat almak istiyorum. Metraj listem:');
-
-  const form = $('#siparisForm'), gonder = $('#siparisGonder');
-  function siparisLink() {
-    const f = new FormData(form);
-    const satirlar = sepet.map(s => { const u = urun(s.id); return `• ${s.adet} × ${u.ad} (${RENKLER[s.renk].ad}, ${u.birim}): ${tl(u.fiyat * s.adet)}`; });
-    const toplam = tl(sepet.reduce((a, s) => a + urun(s.id).fiyat * s.adet, 0));
-    const m = ['Merhaba, web sitesinden sipariş vermek istiyorum.', '', ...satirlar, '', `Ara toplam: ${toplam}`, `Ad: ${f.get('ad') || ''}`, `Teslimat: ${f.get('teslim')}`, ...(f.get('not') ? [`Not: ${f.get('not')}`] : [])].join('\n');
-    gonder.href = waLink(m);
-  }
-  form.addEventListener('input', siparisLink);
-  form.addEventListener('submit', e => e.preventDefault());
-  gonder.addEventListener('click', e => {
-    if (!form.elements.ad.value.trim()) { e.preventDefault(); form.elements.ad.focus(); toast('Sipariş için ad soyad ya da firma yazın'); return; }
-    siparisLink();
-  });
-
   /* ---------- Ürün detayı ---------- */
   let dAdet = 1;
   function detayCiz(id) {
     const u = urun(id), r = durum.secim[id] || u.renk[0];
-    const kat = KATEGORILER.find(k => k.id === u.kat).ad;
     $('#detayIcerik').innerHTML = `
       <div class="detay-cizim">${kesit(u, r, true)}</div>
       <div class="detay-bilgi">
-        <p class="muted">${kat}</p>
+        <p class="muted">${katAd(u.kat)}</p>
         <h2 id="detayAd">${esc(u.ad)}</h2>
         <p>${esc(u.acik)}</p>
         <dl class="ozellik">
@@ -256,14 +281,113 @@
     else if (b.dataset.renk) {
       durum.secim[b.dataset.u] = b.dataset.renk;
       if (b.dataset.grup === 'detay') detayCiz(b.dataset.u);
-      const kart = $(`.kart[data-id="${b.dataset.u}"]`);
-      if (kart) kart.outerHTML = kartCiz(urun(b.dataset.u));
+      $$(`.kart[data-id="${b.dataset.u}"]`).forEach(k => { k.outerHTML = kartCiz(urun(b.dataset.u)); });
     }
     else if (b.dataset.daz !== undefined) { dAdet = Math.max(1, dAdet - 1); detayCiz(detayDlg.dataset.id); }
     else if (b.dataset.dcok !== undefined) { dAdet += 1; detayCiz(detayDlg.dataset.id); }
     else if (b.dataset.dekle) { ekle(b.dataset.dekle, durum.secim[b.dataset.dekle] || urun(b.dataset.dekle).renk[0], dAdet); detayDlg.close(); }
   });
 
-  $('#yil').textContent = new Date().getFullYear();
-  filtreCiz(); katalogCiz(); sepetCiz();
+  /* ---------- Sayfa geçişi ve giriş animasyonu ---------- */
+  const G = window.gsap;
+  const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const animVar = !!(G && window.CustomEase && window.SplitText) && !azHareket;
+  let gecisEase = 'power3.inOut';
+  if (animVar) {
+    G.registerPlugin(CustomEase, SplitText);
+    gecisEase = CustomEase.create('sayfaGecis', 'M0,0 C0.38,0.05 0.48,0.58 0.65,0.82 0.82,1 1,1 1,1');
+  }
+
+  // Başlık harfleri alttan dönerek yükselir, metin satırları ve ince çizgiler arkasından gelir.
+  function giris(c, gecikme = 0) {
+    if (!animVar) return;
+    const h = $('h1', c);
+    const zaman = G.timeline({ defaults: { force3D: true } });
+    if (h) {
+      const s = new SplitText(h, { type: 'words,chars', wordsClass: 'kelime' });
+      G.set(s.chars, { yPercent: 110, rotateX: 60 });
+      zaman.to(s.chars, { yPercent: 0, rotateX: 0, duration: 1.5, stagger: { amount: 0.5 }, ease: 'expo.out', onComplete: () => s.revert() }, gecikme);
+    }
+    const ps = $$('[data-anim="satir"]', c);
+    if (ps.length) {
+      const p = new SplitText(ps, { type: 'lines', mask: 'lines' });
+      G.set(p.lines, { yPercent: 100 });
+      zaman.to(p.lines, { yPercent: 0, duration: 1.3, stagger: { amount: 0.12 }, ease: 'power3.out', onComplete: () => p.revert() }, gecikme + 0.2);
+    }
+    const cz = $$('[data-anim="cizgi"]', c);
+    if (cz.length) {
+      G.set(cz, { scaleX: 0, transformOrigin: '0 50%' });
+      zaman.to(cz, { scaleX: 1, duration: 1, stagger: { amount: 0.35 }, ease: 'power2.inOut', clearProps: 'transform' }, gecikme);
+    }
+  }
+
+  const sahne = $('[data-transition="wrapper"]');
+  const dosya = u => { const p = new URL(u, location.href).pathname.split('/').pop(); return p || 'index.html'; };
+  let suAnki = dosya(location.href), mesgul = false;
+
+  function navGuncelle() {
+    $$('.nav a, .menu nav a').forEach(a => { if (dosya(a.href) === suAnki) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  }
+
+  async function git(url, gecmiseYaz) {
+    if (mesgul) return;
+    mesgul = true;
+    try {
+      const yanit = await fetch(url, { credentials: 'same-origin' });
+      if (!yanit.ok) throw new Error('sayfa yüklenemedi');
+      const belge = new DOMParser().parseFromString(await yanit.text(), 'text/html');
+      const kaynak = $('[data-transition="container"]', belge);
+      if (!kaynak) throw new Error('kapsayıcı yok');
+      const eski = $('[data-transition="container"]', sahne);
+      const yeni = document.importNode(kaynak, true);
+      if (gecmiseYaz) { try { history.pushState({}, '', url); } catch (e) { /* gömülü önizlemede adres değişmez */ } }
+      suAnki = dosya(url);
+      sahne.appendChild(yeni);
+      document.title = belge.title;
+      sayfaKur(yeni);
+      navGuncelle();
+
+      if (!animVar) {
+        eski.remove(); window.scrollTo({ top: 0, behavior: 'instant' });
+      } else {
+        // Yeni sayfa alttan yukarı açılır; eski sayfa küçülüp soluklaşarak yukarı çekilir.
+        G.set(yeni, { clipPath: 'inset(100% 0% 0% 0%)', position: 'fixed', top: 0, left: 0, width: '100%', height: '100vh', overflow: 'hidden', zIndex: 10 });
+        G.set(eski, { transformOrigin: `50% ${window.scrollY + window.innerHeight / 2}px` });
+        const zaman = G.timeline();
+        zaman.to(eski, { y: '-30vh', opacity: 0.4, scale: 0.8, duration: 0.7, force3D: true, ease: gecisEase }, 0)
+             .to(yeni, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.7, force3D: true, ease: gecisEase }, 0);
+        giris(yeni, 0.3);
+        await zaman;
+        eski.remove();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        G.set(yeni, { clearProps: 'clipPath,position,top,left,width,height,overflow,zIndex,transform' });
+      }
+      $('#icerik', yeni).setAttribute('tabindex', '-1');
+    } catch (e) {
+      location.href = url; // geçiş kurulamazsa normal sayfa yüklemesi
+    } finally {
+      mesgul = false;
+    }
+  }
+
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (a.target || a.hasAttribute('download') || a.origin !== location.origin) return;
+    const yol = a.pathname.split('/').pop();
+    if (yol && !yol.endsWith('.html')) return;
+    dlgler.forEach(d => d.open && d.close());
+    if (dosya(a.href) === suAnki) {
+      if (a.hash) return; // aynı sayfada çapa: tarayıcıya bırak
+      e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); return;
+    }
+    e.preventDefault();
+    git(a.href, true);
+  });
+  window.addEventListener('popstate', () => { if (dosya(location.href) !== suAnki) git(location.href, false); });
+  window.addEventListener('hashchange', () => { const c = $('[data-transition="container"]', sahne); if (c && c._hash) c._hash(); });
+
+  /* ---------- Başlat ---------- */
+  const ilk = $('[data-transition="container"]', sahne);
+  sayfaKur(ilk); sepetCiz(); navGuncelle(); giris(ilk, 0.1);
 })();
