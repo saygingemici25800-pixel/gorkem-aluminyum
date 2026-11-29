@@ -155,10 +155,50 @@
     ciz();
   }
 
+  // Footer'daki firma adı: profil kalıptan çıkar gibi derinlik kazanır, imleci (dokunmatikte kaydırmayı) izler.
+  const EXT_KAT = 16;
+  function extKur(c) {
+    $$('[data-ext]', c).forEach(e => {
+      if (e._kuruldu) return; e._kuruldu = true;
+      const ic = e.innerHTML; let h = '';
+      for (let i = EXT_KAT; i >= 1; i--) h += `<span class="k" aria-hidden="true" style="--i:${i}">${ic}</span>`;
+      e.innerHTML = h + `<span class="on" aria-hidden="true">${ic}</span>`;
+    });
+  }
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let hx = 0.5, hy = 0.85, x = hx, y = hy, calisiyor = false, imlecli = false;
+    const kare = () => {
+      x += (hx - x) * 0.12; y += (hy - y) * 0.12;
+      $$('[data-ext]').forEach(e => { e.style.setProperty('--dx', x.toFixed(3)); e.style.setProperty('--dy', y.toFixed(3)); });
+      if (Math.abs(hx - x) + Math.abs(hy - y) > 0.004) requestAnimationFrame(kare); else calisiyor = false;
+    };
+    const kos = () => { if (!calisiyor) { calisiyor = true; requestAnimationFrame(kare); } };
+    const gorunen = () => $$('[data-ext]').find(e => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; });
+    const sinir = v => Math.max(-1, Math.min(1, v));
+    addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      const el = gorunen(); if (!el) return;
+      imlecli = true;
+      const r = el.getBoundingClientRect();
+      hx = sinir((e.clientX - (r.left + r.width / 2)) / (innerWidth * 0.42));
+      hy = sinir((e.clientY - (r.top + r.height / 2)) / (innerHeight * 0.42));
+      kos();
+    }, { passive: true });
+    addEventListener('scroll', () => {
+      if (imlecli) return;
+      const el = gorunen(); if (!el) return;
+      const r = el.getBoundingClientRect();
+      const p = sinir(1 - (r.top + r.height / 2) / innerHeight);
+      hx = -1 + p * 2.6; hx = sinir(hx); hy = 0.9;
+      kos();
+    }, { passive: true });
+  }
+
   function sayfaKur(c) {
     $$('[data-yil]', c).forEach(e => e.textContent = new Date().getFullYear());
     $$('[data-wa]', c).forEach(a => a.href = waLink(a.dataset.wa));
     kategoriSatirlari(c);
+    extKur(c);
     const one = $('[data-one-cikan]', c);
     if (one) one.innerHTML = URUNLER.filter(u => u.one).slice(0, 4).map(kartCiz).join('');
     if (c.dataset.namespace === 'katalog') katalogKur(c);
@@ -382,7 +422,7 @@
   function kaydirmaYazi(c) {
     if (!animVar || !window.ScrollTrigger) return;
     c._st = [];
-    $$('h2, .ozg-ad', c).forEach(h => {
+    $$('h2', c).forEach(h => {
       if (h.closest('.mesaj-form')) return;
       const s = new SplitText(h, { type: 'words,chars', wordsClass: 'kelime2' });
       const koyu = !!h.closest('.bolum-koyu, .toptan, .ozg');
