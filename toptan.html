@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#171717">
 <link rel="preload" href="fonts/GeneralSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <script>(function(){try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){var d=document.documentElement;d.classList.add('acilis-var');setTimeout(function(){d.classList.remove('acilis-var')},7000);}}catch(e){}})();</script>
-<link rel="stylesheet" href="styles.css?v=10">
+<link rel="stylesheet" href="styles.css?v=11">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23171717'/%3E%3Cpath fill='%23FFF4D8' fill-rule='evenodd' d='M6 6h20v20H6zM10 10v12h12V10z'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -210,26 +210,42 @@
 <dialog class="sepet" id="sepet" aria-labelledby="sepetBaslik">
   <div class="sepet-head">
     <h2 id="sepetBaslik">Sepet</h2>
+    <span class="sepet-ozet" id="sepetOzet"></span>
     <button class="kapat" type="button" data-kapat aria-label="Sepeti kapat">×</button>
   </div>
-  <div class="sepet-body" id="sepetListe"></div>
-  <form class="sepet-foot" id="siparisForm" hidden>
+  <div class="sepet-body">
+    <div id="sepetListe"></div>
+    <form class="sepet-form" id="siparisForm" hidden>
+      <fieldset class="secim">
+        <legend>Teslimat</legend>
+        <label class="secim-kutu"><input type="radio" name="teslim" value="Mağazadan teslim alacağım" checked><span><b>Mağazadan teslim</b><small>Karaçulha, Atatürk Cad. No:58</small></span></label>
+        <label class="secim-kutu"><input type="radio" name="teslim" value="Fethiye içi adrese sevk"><span><b>Adrese sevk</b><small>Fethiye içi, adresi nota yazın</small></span></label>
+      </fieldset>
+      <label class="alan">Ad soyad ya da firma
+        <input name="ad" required autocomplete="name">
+      </label>
+      <label class="alan">Not, kesim ölçüsü ya da adres
+        <textarea name="not" rows="2" placeholder="Örn. 40x40 profiller 2,40 m kesilecek"></textarea>
+      </label>
+    </form>
+  </div>
+  <div class="sepet-foot" id="sepetFoot" hidden>
     <div class="toplam"><span>Ara toplam</span><b id="sepetToplam">0 ₺</b></div>
-    <label>Ad soyad ya da firma
-      <input name="ad" required autocomplete="name">
-    </label>
-    <fieldset>
-      <legend>Teslimat</legend>
-      <label class="radyo"><input type="radio" name="teslim" value="Mağazadan teslim alacağım" checked> Mağazadan teslim</label>
-      <label class="radyo"><input type="radio" name="teslim" value="Fethiye içi adrese sevk"> Adrese sevk</label>
-    </fieldset>
-    <label>Not, kesim ölçüsü ya da adres
-      <textarea name="not" rows="2" placeholder="Örn. 40x40 profiller 2,40 m kesilecek"></textarea>
-    </label>
     <a class="btn btn-primary btn-block" id="siparisGonder" href="#" target="_blank" rel="noopener">Siparişi WhatsApp'tan gönder</a>
-    <p class="muted kucuk">Ödeme teslimatta ya da mağazada alınır. Sipariş, fiyat ve stok onayından sonra kesinleşir.</p>
-  </form>
+    <p class="kucuk">Ödeme teslimatta ya da mağazada. Sipariş, fiyat ve stok onayıyla kesinleşir.</p>
+  </div>
 </dialog>
+
+<div class="alt-cubuk" id="altCubuk">
+  <button class="alt-sepet" id="altSepet" type="button" aria-haspopup="dialog" tabindex="-1" aria-hidden="true">
+    <span class="alt-adet" id="altAdet">0</span>
+    <span class="alt-yazi">Sepeti aç</span>
+    <b id="altToplam">0 ₺</b>
+  </button>
+  <a class="alt-tel" href="tel:+902526464647" aria-label="Mağazayı arayın: 0252 646 46 47">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 2.5h3.1l1.6 4.6-2.2 1.7a12.6 12.6 0 0 0 6.1 6.1l1.7-2.2 4.6 1.6v3.1c0 1.2-1 2.1-2.2 2.1C10.6 19.5 4.5 13.400 4.500 4.700c0-1.200.900-2.200 2.100-2.200z"/></svg>
+  </a>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -237,7 +253,7 @@
 <script src="vendor/CustomEase.min.js"></script>
 <script src="vendor/SplitText.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
-<script src="products.js?v=10"></script>
-<script src="app.js?v=10"></script>
+<script src="products.js?v=11"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

@@ -188,7 +188,7 @@
   function ekle(id, renk, adet = 1) {
     const s = sepet.find(x => x.id === id && x.renk === renk);
     if (s) s.adet += adet; else sepet.push({ id, renk, adet });
-    kaydet(); sepetCiz();
+    kaydet(); sepetCiz(true);
     toast(`Sepete eklendi: ${urun(id).ad}`);
   }
 
@@ -206,38 +206,45 @@
     siparisLink();
   });
 
-  function sepetCiz() {
+  function sepetCiz(ziplat) {
     const adet = sepet.reduce((a, s) => a + s.adet, 0);
+    const toplam = tl(sepet.reduce((a, s) => a + urun(s.id).fiyat * s.adet, 0));
     $('#sepetAdet').textContent = adet;
     $('#sepetAc').classList.toggle('dolu', adet > 0);
-    const liste = $('#sepetListe');
+    document.documentElement.classList.toggle('sepet-dolu', adet > 0);
+    const alt = $('#altSepet'), altAdet = $('#altAdet');
+    alt.tabIndex = adet > 0 ? 0 : -1; alt.setAttribute('aria-hidden', adet > 0 ? 'false' : 'true');
+    alt.setAttribute('aria-label', `Sepeti aç: ${adet} ürün, ${toplam}`);
+    altAdet.textContent = adet; $('#altToplam').textContent = toplam;
+    if (ziplat) { altAdet.classList.remove('zipla'); void altAdet.offsetWidth; altAdet.classList.add('zipla'); }
+    $('#sepetOzet').textContent = sepet.length ? `${sepet.length} kalem, ${adet} adet` : '';
+    const liste = $('#sepetListe'), foot = $('#sepetFoot');
     if (!sepet.length) {
-      liste.innerHTML = `<div class="sepet-bos"><p>Sepetiniz boş.</p><p class="muted">Katalogdan profil ekleyin, listeyi tek mesajla mağazaya gönderin.</p><a class="btn btn-ghost" href="katalog.html">Kataloğa git</a></div>`;
-      form.hidden = true; return;
+      liste.innerHTML = `<div class="sepet-bos"><p>Sepetiniz boş.</p><p class="muted">Katalogdan profil ekleyin, listeyi tek mesajla mağazaya gönderin.</p><a class="btn btn-ghost" href="katalog.html" data-kapat>Kataloğa git</a></div>`;
+      form.hidden = true; foot.hidden = true; return;
     }
-    form.hidden = false;
+    form.hidden = false; foot.hidden = false;
     liste.innerHTML = sepet.map((s, i) => {
       const u = urun(s.id);
       return `<div class="satir">
         <div class="satir-cizim">${kesit({ s: { ...u.s, ikon: true } }, s.renk)}</div>
-        <div class="satir-bilgi">
-          <b>${esc(u.ad)}</b>
-          <span class="muted">${RENKLER[s.renk].ad}, ${esc(u.birim)}</span>
-          <div class="satir-alt">
-            <div class="adet"><button type="button" data-az="${i}" aria-label="Azalt">−</button><output>${s.adet}</output><button type="button" data-cok="${i}" aria-label="Artır">+</button></div>
-            <b>${tl(u.fiyat * s.adet)}</b>
-          </div>
+        <div class="satir-bilgi"><b>${esc(u.ad)}</b><span>${RENKLER[s.renk].ad}, ${esc(u.birim)}</span></div>
+        <b class="satir-fiyat">${tl(u.fiyat * s.adet)}</b>
+        <div class="satir-alt">
+          <div class="adet"><button type="button" data-az="${i}" aria-label="Azalt">−</button><output>${s.adet}</output><button type="button" data-cok="${i}" aria-label="Artır">+</button></div>
+          <span>× ${tl(u.fiyat)}</span>
+          <button type="button" class="sil" data-sil="${i}" aria-label="${esc(u.ad)} sepetten çıkar">Çıkar</button>
         </div>
-        <button type="button" class="sil" data-sil="${i}" aria-label="${esc(u.ad)} sepetten çıkar">×</button>
       </div>`;
     }).join('');
-    $('#sepetToplam').textContent = tl(sepet.reduce((a, s) => a + urun(s.id).fiyat * s.adet, 0));
+    $('#sepetToplam').textContent = toplam;
     siparisLink();
   }
 
   const sepetDlg = $('#sepet'), detayDlg = $('#detay');
   const dlgler = [sepetDlg, detayDlg];
   $('#sepetAc').addEventListener('click', () => sepetDlg.showModal());
+  $('#altSepet').addEventListener('click', () => sepetDlg.showModal());
   dlgler.forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-kapat]')) d.close(); }));
 
   $('#sepetListe').addEventListener('click', e => {
