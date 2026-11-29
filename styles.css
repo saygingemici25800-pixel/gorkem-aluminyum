@@ -10,6 +10,7 @@
 }
 
 :root {
+  color-scheme: only light;
   --zemin: #FFF4D8;
   --yuzey: #FFF4D8;
   --murekkep: #171717;
