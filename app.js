@@ -375,10 +375,10 @@
   function kaydirmaYazi(c) {
     if (!animVar || !window.ScrollTrigger) return;
     c._st = [];
-    $$('h2', c).forEach(h => {
+    $$('h2, .ozg-ad', c).forEach(h => {
       if (h.closest('.mesaj-form')) return;
       const s = new SplitText(h, { type: 'words,chars', wordsClass: 'kelime2' });
-      const koyu = !!h.closest('.bolum-koyu, .toptan');
+      const koyu = !!h.closest('.bolum-koyu, .toptan, .ozg');
       let t;
       if (koyu) {
         t = G.fromTo(s.chars,
@@ -521,6 +521,7 @@
     e.preventDefault();
     git(a.href, true);
   });
+  document.addEventListener('click', e => { if (e.target.closest('[data-basa]')) window.scrollTo({ top: 0, behavior: azHareket ? 'auto' : 'smooth' }); });
   window.addEventListener('popstate', () => { if (dosya(location.href) !== suAnki) git(location.href, false); });
   window.addEventListener('hashchange', () => { const c = $('[data-transition="container"]', sahne); if (c && c._hash) c._hash(); });
 

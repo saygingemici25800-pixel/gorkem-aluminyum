@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#171717">
 <link rel="preload" href="fonts/GeneralSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <script>(function(){try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){var d=document.documentElement;d.classList.add('acilis-var');setTimeout(function(){d.classList.remove('acilis-var')},7000);}}catch(e){}})();</script>
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=10">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23171717'/%3E%3Cpath fill='%23FFF4D8' fill-rule='evenodd' d='M6 6h20v20H6zM10 10v12h12V10z'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -110,27 +110,85 @@
         <iframe title="Görkem Alüminyum harita konumu" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=G%C3%B6rkem+Al%C3%BCminyum+Kara%C3%A7ulha+Fethiye&output=embed"></iframe>
       </section>
     </main>
-    <footer class="footer">
-      <div class="wrap footer-in">
-        <div class="footer-marka">
-          <span class="brand-name">Görkem<br>Alüminyum</span>
-          <p>Alüminyum ve PVC profil, küpeşte, sineklik, panjur, lambri ve doğrama aksesuarı. Toptan ve perakende.</p>
+    <footer class="footer ozg" aria-label="Firma özgeçmişi">
+      <div class="wrap">
+        <div class="ozg-bas">
+          <p class="ozg-ad"><span>Görkem</span> <span>Alüminyum</span></p>
+          <p class="ozg-unvan">Alüminyum ve PVC profil satıcısı. Karaçulha, Fethiye.</p>
         </div>
-        <nav aria-label="Alt menü">
-          <a href="index.html">Ana sayfa</a>
-          <a href="katalog.html">Katalog</a>
-          <a href="toptan.html">Toptan satış</a>
-          <a href="hakkimizda.html">Hakkımızda</a>
-          <a href="iletisim.html">İletişim</a>
-        </nav>
-        <address>
-          Karaçulha Mah. Atatürk Cad.<br>Erdoğanlar Apt. No:58<br>48300 Fethiye / Muğla<br>
-          <a href="tel:+902526464647">0252 646 46 47</a>
-        </address>
-      </div>
-      <div class="wrap footer-alt">
-        <span>© <span data-yil></span> Görkem Alüminyum</span>
-        <span>Tasarım ve yazılım: Webber Digital</span>
+
+        <section class="ozg-satir ozg-ozet">
+          <h3>Özet</h3>
+          <div class="ozg-ozet-ic">
+            <figure class="ozg-vesika">
+              <svg viewBox="-37 -32 74 64" role="img" aria-label="C 60 serisi kasa profilinin kesiti">
+                <defs><pattern id="taramaOzg" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2.2" stroke="#C9822B" stroke-width=".5"/></pattern></defs>
+                <path fill="url(#taramaOzg)" fill-rule="evenodd" d="M-30,-25h44v8h16v10h-6v32h-10v-4h-6v4h-22v-4h-6v4h-10z M-27,-22h38v20h-38z M-27,1h48v17h-48z"/>
+                <path fill="none" stroke="#FFF4D8" stroke-width=".7" stroke-linejoin="miter" d="M-30,-25h44v8h16v10h-6v32h-10v-4h-6v4h-22v-4h-6v4h-10z M-27,-22h38v20h-38z M-27,1h48v17h-48z"/>
+              </svg>
+              <figcaption>Vesikalık: C 60 kasa profili</figcaption>
+            </figure>
+            <div class="ozg-ozet-metin">
+              <p>Fethiye Karaçulha'da alüminyum ve PVC profil, küpeşte, sineklik, panjur, lambri ve doğrama aksesuarı satar. Montaj yapan ustanın da, evine tek boy profil alanın da malzeme adresidir.</p>
+              <div class="ozg-eylem">
+                <a class="btn btn-primary" data-wa="Merhaba, web sitenizden yazıyorum." href="#" target="_blank" rel="noopener">WhatsApp'tan yazın</a>
+                <a class="btn btn-outline-light" href="katalog.html">Kataloğu açın</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ozg-satir">
+          <h3>Uzmanlık</h3>
+          <ul class="ozg-uzmanlik">
+            <li><a href="katalog.html#profil">Alüminyum profil</a><span>Kutu, köşebent, U, T, lama, boru</span></li>
+            <li><a href="katalog.html#dograma">Doğrama serileri</a><span>C 60 kasa, kanat, orta kayıt</span></li>
+            <li><a href="katalog.html#kupeste">Küpeşte ve korkuluk</a><span>El bandı, cam U profili, dirsek, flanş</span></li>
+            <li><a href="katalog.html#sineklik">Sineklik</a><span>Kasa profili, plise takım, tül</span></li>
+            <li><a href="katalog.html#panjur">Panjur ve kepenk</a><span>Lamel, yan ray</span></li>
+            <li><a href="katalog.html#lambri">PVC lambri</a><span>Tavan, duvar, köşe çıtası</span></li>
+            <li><a href="katalog.html#aksesuar">Aksesuar</a><span>İspanyolet, kol, menteşe, fitil</span></li>
+          </ul>
+        </section>
+
+        <section class="ozg-satir">
+          <h3>Çalışma şekli</h3>
+          <dl class="ozg-is">
+            <div><dt>Perakende</dt><dd>Tek boy da satılır. Bir sineklik kasası için tek profil alabilirsiniz.</dd></div>
+            <div><dt>Toptan</dt><dd>Usta, atölye ve şantiye için adede göre fiyat. <a href="toptan.html">Toptan fiyat isteyin</a></dd></div>
+            <div><dt>Sipariş</dt><dd>Sepeti doldurup WhatsApp'tan gönderirsiniz. Fiyat ve stok onaylanır, malzeme hazırlanır.</dd></div>
+          </dl>
+        </section>
+
+        <section class="ozg-satir">
+          <h3>Referans</h3>
+          <div class="ozg-referans">
+            <p class="ozg-puan"><b>4,6</b><span>/ 5</span></p>
+            <p>Google değerlendirmesi, 36 yorum.<br><a href="https://www.google.com/maps/search/?api=1&query=G%C3%B6rkem+Al%C3%BCminyum+Kara%C3%A7ulha+Fethiye" target="_blank" rel="noopener">Yorumları Google Haritalar'da okuyun</a></p>
+            <p>İşlerden kareler Instagram'da.<br><a href="https://www.instagram.com/gorkemaluminyumfethiye/" target="_blank" rel="noopener">@gorkemaluminyumfethiye</a></p>
+          </div>
+        </section>
+
+        <section class="ozg-satir">
+          <h3>İletişim</h3>
+          <div class="ozg-iletisim">
+            <a class="ozg-tel" href="tel:+902526464647">0252 646 46 47</a>
+            <address>Karaçulha Mah. Atatürk Cad.<br>Erdoğanlar Apt. No:58<br>48300 Fethiye / Muğla<br><a href="https://www.google.com/maps/search/?api=1&query=G%C3%B6rkem+Al%C3%BCminyum+Kara%C3%A7ulha+Fethiye" target="_blank" rel="noopener">Yol tarifi alın</a></address>
+            <nav aria-label="Alt menü">
+              <a href="index.html">Ana sayfa</a>
+              <a href="katalog.html">Katalog</a>
+              <a href="toptan.html">Toptan satış</a>
+              <a href="hakkimizda.html">Hakkımızda</a>
+              <a href="iletisim.html">İletişim</a>
+            </nav>
+          </div>
+        </section>
+
+        <div class="ozg-alt">
+          <span>© <span data-yil></span> Görkem Alüminyum</span>
+          <span>Tasarım ve yazılım: Webber Digital</span>
+          <button type="button" data-basa>Başa dön</button>
+        </div>
       </div>
     </footer>
   </div>
@@ -173,7 +231,7 @@
 <script src="vendor/CustomEase.min.js"></script>
 <script src="vendor/SplitText.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
-<script src="products.js?v=9"></script>
-<script src="app.js?v=9"></script>
+<script src="products.js?v=10"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>
