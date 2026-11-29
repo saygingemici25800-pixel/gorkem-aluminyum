@@ -321,6 +321,55 @@
     }
   }
 
+  // Açılış: monogram ortada kurulur, firma adı içinden açılır, logo header'daki yerine
+  // oturur ve aynı akışta sayfa içeriği gelir.
+  function acilis(c) {
+    const kok = document.documentElement;
+    const kat = $('#acilis'), marka = $('#acilisMarka'), hedef = $('.header .brand');
+    const bitir = () => { kok.classList.remove('acilis-var'); if (kat) kat.remove(); };
+    if (!animVar || !kat || !hedef || !kok.classList.contains('acilis-var')) { bitir(); giris(c, 0.1); return; }
+
+    const dur = e => e.preventDefault();
+    const tus = e => { if ([' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'End', 'Home'].includes(e.key)) e.preventDefault(); };
+    addEventListener('wheel', dur, { passive: false }); addEventListener('touchmove', dur, { passive: false }); addEventListener('keydown', tus);
+    const serbest = () => { removeEventListener('wheel', dur); removeEventListener('touchmove', dur); removeEventListener('keydown', tus); };
+
+    const baslat = () => {
+      const r = hedef.getBoundingClientRect();
+      const isaret = $('.brand-mark', marka), satirlar = $$('.am-sat > span', marka);
+      const mw = isaret.getBoundingClientRect().width || 34;
+      const vw = innerWidth, vh = innerHeight;
+      const S = Math.max(1.6, Math.min(3.2, Math.min(vw * 0.64, 430) / r.width));
+      const y0 = vh / 2 - r.top - (r.height * S) / 2;
+      const xIsaret = vw / 2 - r.left - (mw * S) / 2;
+      const xTam = vw / 2 - r.left - (r.width * S) / 2;
+      const ust = $$('.header-in > :not(.brand)').filter(e => getComputedStyle(e).display !== 'none');
+
+      G.set(marka, { left: r.left, top: r.top, x: xIsaret, y: y0, scale: S, visibility: 'visible' });
+      G.set(satirlar, { xPercent: -104 });
+      G.set($('.am-cerceve', marka), { clipPath: 'inset(100% 0% 0% 0%)' });
+      G.set($('.am-ic', marka), { opacity: 0, x: -5, y: -5 });
+      G.set(ust, { opacity: 0, y: -10 });
+
+      const T = 2.05; // logonun yerine gitmeye başladığı an
+      G.timeline({ defaults: { force3D: 'auto' }, onComplete: () => {
+        G.set(ust, { clearProps: 'opacity,transform' });
+        bitir(); serbest();
+        if (window.ScrollTrigger) ScrollTrigger.refresh();
+      } })
+        .to($('.am-cerceve', marka), { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9, ease: 'power3.inOut' }, 0.1)
+        .to($('.am-ic', marka), { opacity: 1, x: 0, y: 0, duration: 0.8, ease: 'power3.out' }, 0.5)
+        .to(marka, { x: xTam, duration: 1.15, ease: 'expo.inOut' }, 0.8)
+        .to(satirlar, { xPercent: 0, duration: 1.05, stagger: 0.09, ease: 'expo.out' }, 1.05)
+        .to(marka, { x: 0, y: 0, scale: 1, duration: 1.25, ease: gecisEase }, T)
+        .to($('#acilisZemin'), { opacity: 0, duration: 0.95, ease: 'power2.inOut' }, T + 0.3)
+        .to(ust, { opacity: 1, y: 0, duration: 0.8, stagger: 0.07, ease: 'power3.out' }, T + 0.75);
+      giris(c, T + 0.45);
+    };
+    const hazir = document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1200))]) : Promise.resolve();
+    hazir.then(baslat);
+  }
+
   // Bölüm başlıkları kaydırdıkça harf harf kurulur.
   // Açık zeminde harfler öne doğru dönerek gelir, koyu bantlarda uzayıp oturarak yükselir.
   function kaydirmaYazi(c) {
@@ -477,6 +526,7 @@
 
   /* ---------- Başlat ---------- */
   const ilk = $('[data-transition="container"]', sahne);
-  sayfaKur(ilk); sepetCiz(); navGuncelle(); giris(ilk, 0.1); kaydirmaYazi(ilk);
+  sayfaKur(ilk); sepetCiz(); navGuncelle(); kaydirmaYazi(ilk);
+  acilis(ilk);
   if (animVar && window.ScrollTrigger && document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());
 })();

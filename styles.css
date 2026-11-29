@@ -354,6 +354,17 @@ dialog::backdrop { background: rgba(23,23,23,.55); }
   .renk { width: 24px; height: 24px; }
   .btn { flex: 1 1 auto; }
 }
+/* Açılış: monogram ortada kurulur, yazı içinden açılır, logo yerine gider */
+.acilis { display: none; }
+.acilis-var .acilis { display: block; position: fixed; inset: 0; z-index: 90; }
+.acilis-zemin { position: absolute; inset: 0; background: var(--zemin); }
+.acilis-marka { position: fixed; left: 0; top: 0; transform-origin: 0 0; visibility: hidden; }
+.acilis-marka .brand-name { display: block; }
+.am-sat { display: block; overflow: hidden; padding: .22em .06em .22em 0; margin: -.22em 0; }
+.am-sat > span { display: block; }
+.acilis-var .header .brand { visibility: hidden; }
+.acilis-var .header-in > :not(.brand) { opacity: 0; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
